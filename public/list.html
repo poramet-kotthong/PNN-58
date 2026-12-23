@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="th">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รายชื่อผู้เข้าร่วม | PNN Attendance</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="list.js"></script></head>
+<body data-public="true">
+<header class="site-header"><div class="inner"><a class="brand" href="index.html"><span class="brand-mark">PNN<img data-logo alt="โลโก้" hidden></span><span class="brand-text"><strong data-site-name>PNN Attendance System 2.0</strong><small data-org>องค์กรนักศึกษา</small></span></a><nav class="nav" aria-label="เมนูหลัก"><a href="index.html">เช็กชื่อ</a><a class="active" href="list.html" aria-current="page">ผู้เข้าร่วม</a><a href="admin.html">ผู้ดูแลระบบ</a><button class="theme" data-theme-toggle aria-label="สลับโหมดสี">◐</button></nav></div></header>
+<main class="wrap roster-wrap">
+  <div class="page-head"><div><div class="eyebrow" id="list-eyebrow">กิจกรรมปัจจุบัน</div><h1>การเข้าร่วมกิจกรรม</h1><p id="list-event">กำลังโหลด…</p></div><div id="list-state"></div></div>
+  <section class="card registry-auth" aria-label="เข้าสู่ระบบทีมทะเบียน">
+    <div class="row spread"><div><h3 id="registry-title">สำหรับทีมทะเบียน</h3><p class="muted" id="registry-help">เข้าสู่ระบบเพื่อดูรายชื่อและสถานะของผู้มีสิทธิ์ทุกคนแยกตามฝ่าย</p></div>
+      <div class="row"><button id="staff-toggle" class="btn secondary small" type="button">เข้าสู่ระบบทีมทะเบียน</button><button id="staff-logout" class="btn secondary small" type="button" hidden>ออกจากระบบ</button></div>
+    </div>
+    <form id="staff-login" class="form-grid spaced" hidden>
+      <label class="field"><span>ชื่อบัญชีผู้ดูแล / VIEWER</span><input id="staff-user" class="input" autocomplete="username" required></label>
+      <label class="field"><span>รหัสผ่าน</span><input id="staff-password" type="password" class="input" autocomplete="current-password" required></label>
+      <button id="staff-submit" class="btn span-2" type="submit">เข้าสู่ระบบและดูรายชื่อสด</button>
+      <p id="staff-error" class="notice error span-2" role="alert" hidden></p>
+    </form>
+  </section>
+  <div class="stats spaced" id="list-stats"></div>
+  <section class="card spaced roster-card">
+    <div class="card-title"><div><h2 id="list-heading">รายชื่อผู้เข้าร่วม</h2><p id="list-mode" class="muted">กำลังโหลดข้อมูล</p></div><button id="refresh-list" class="btn secondary small" type="button">รีเฟรช</button></div>
+    <p id="live-update" class="notice success" role="status" hidden></p>
+    <div id="list-filters" class="toolbar" hidden><input id="q" class="input search" placeholder="ค้นหาชื่อ รหัส หรือฝ่าย" aria-label="ค้นหา"><select id="department" aria-label="ฝ่าย"></select><select id="status" aria-label="สถานะ"><option value="">ทุกสถานะ</option><option>มา</option><option>มาสาย</option></select></div>
+    <div class="row spread roster-actions" id="roster-actions" hidden><span class="muted" id="roster-filter-count"></span><div class="row"><button id="expand-all" class="btn secondary small" type="button">ขยายทุกฝ่าย</button><button id="collapse-all" class="btn secondary small" type="button">ย่อทุกฝ่าย</button></div></div>
+    <div id="results"></div>
+    <div id="list-pages" class="pagination"></div>
+    <p id="updated" class="muted spaced" aria-live="polite"></p>
+  </section>
+  <a href="index.html" class="btn secondary">← กลับหน้าเช็กชื่อ</a>
+</main>
+<footer class="footer">PNN Attendance System · <span data-org></span></footer><div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

@@ -72,6 +72,29 @@ function updateAttendanceStatus(d,c){
  if(old)patch('Attendance',old,fields);else add('Attendance',{attendance_id:uid(),event_id:e.event_id,student_id:id,date:e.event_date,check_in_time:'',created_at:now(),...fields});
  audit(editor(c),'updateAttendance',e.event_id+'/'+id,old,fields,reason);return {student_id:id};
 }
+/** Group event roster by the original snapshot department; preserve unassigned records. */
+function departmentGroups(items){
+ const grouped=new Map();
+ items.forEach(r=>{const key=String(r.department||'').trim();if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(r);});
+ return [...grouped.entries()].sort((a,b)=>a[0]?b[0]?a[0].localeCompare(b[0],'th'):-1:1).map(([key,members])=>({key,name:key||'ไม่ระบุฝ่าย',members}));
+}
+/** Internal registration-team view; only VIEWER/ADMIN/SUPER_ADMIN, never public.
+ * A single response contains the whole eligible event roster and exact group totals.
+ */
+function getLiveRoster(d,c){
+ require_(c&&c.admin,'AUTH','กรุณาเข้าสู่ระบบทีมทะเบียน');
+ const e=activeEvent(),phase=eventPhase(e);
+ if(!e)return {event:null,state:'NO_EVENT',summary:summarize([]),groups:[],asOf:now(),viewer:adminPublic(c.admin)};
+ const roster=reportRows(e);
+ // Return only details needed by the registration staff, not private profile photos or attendance audit reasons.
+ const groups=departmentGroups(roster).map(g=>({
+   key:g.key,name:g.name,summary:summarize(g.members),
+   members:g.members.slice().sort((a,b)=>String(a.full_name||'').localeCompare(String(b.full_name||''),'th')||String(a.student_id).localeCompare(String(b.student_id))).map(r=>({
+    student_id:r.student_id,full_name:r.full_name||'ไม่พบชื่อในข้อมูลเดิม',state:STATUS.includes(r.state)?r.state:'ไม่ทราบสถานะ',time:r.time||''
+   }))
+ }));
+ return {event:eventPublic(e),state:phase,summary:summarize(roster),groups,asOf:now(),legacy:e.snapshot_source==='legacy-reconstructed',viewer:adminPublic(c.admin)};
+}
 function getReport(d){
  let ev=rows('Events');if(d.eventId)ev=ev.filter(e=>e.event_id===d.eventId);
  if(d.from){require_(dateValid(d.from),'VALIDATION','วันที่ไม่ถูกต้อง');ev=ev.filter(e=>e.event_date>=d.from);}
@@ -79,11 +102,15 @@ function getReport(d){
  const aa=rows('Attendance'),mm=rows('EventMembers'),ss=rows('Students');let all=[];
  const id=d.studentId?normId(d.studentId):'';
  ev.forEach(e=>{all.push(...reportRows(e,aa,mm,ss));});
+ // Progress denominator follows event/date/department scope, never the status or text filter.
+ const progressScope=all.filter(r=>!d.department||r.department===d.department);
+ const progressByDepartment=departmentGroups(progressScope).map(g=>({name:g.name,...summarize(g.members)}));
+ const progressByEvent=ev.slice().sort((a,b)=>a.event_date.localeCompare(b.event_date)).map(e=>({id:e.event_id,name:e.event_name,date:e.event_date,...summarize(progressScope.filter(r=>r.event_id===e.event_id))}));
  all=all.filter(r=>(!id||r.student_id===id)&&(!d.department||r.department===d.department)&&(!d.status||r.state===d.status)&&contains_(r,d.q));
  all.sort((a,b)=>b.event_date.localeCompare(a.event_date)||a.full_name.localeCompare(b.full_name,'th'));
  const byDepartment=[...new Set(all.map(x=>x.department))].map(name=>({name:name||'ไม่ระบุฝ่าย',...summarize(all.filter(r=>r.department===name))}));
  const trend=ev.sort((a,b)=>a.event_date.localeCompare(b.event_date)).map(e=>({id:e.event_id,name:e.event_name,date:e.event_date,...summarize(all.filter(r=>r.event_id===e.event_id))}));
- return {...boundedPage(all,d),summary:summarize(all),byDepartment,trend,legacy:ev.some(e=>e.snapshot_source==='legacy-reconstructed'),asOf:now(),departments:[...new Set(all.map(r=>r.department).filter(Boolean))]};
+ return {...boundedPage(all,d),summary:summarize(all),byDepartment,trend,progressByDepartment,progressByEvent,progressSummary:summarize(progressScope),legacy:ev.some(e=>e.snapshot_source==='legacy-reconstructed'),asOf:now(),departments:[...new Set(all.map(r=>r.department).filter(Boolean))]};
 }
 function getDashboard(d){
  const event=d.eventId?getEvent(d.eventId):activeEvent(),students=rows('Students'),aa=rows('Attendance'),mm=rows('EventMembers'),events=rows('Events');

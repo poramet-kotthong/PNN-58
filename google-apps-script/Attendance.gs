@@ -64,7 +64,7 @@ function reportRows(e,allAttendance,allMembers,allStudents){
  map.forEach((a,id)=>{if(!seen.has(id))out.push({event_id:e.event_id,event_name:e.event_name,event_date:e.event_date,student_id:id,full_name:'ไม่พบข้อมูลเดิม',department:'',faculty:'',year:'',time:a.check_in_time,date:a.date,state:a.status,reference:a.attendance_id,updated_at:a.updated_at,reason:a.reason,snapshot_source:e.snapshot_source||'current-preview'});});
  return out;
 }
-function summarize(arr){const counts=Object.fromEntries(STATUS.map(k=>[k,0]));arr.forEach(r=>{if(Object.prototype.hasOwnProperty.call(counts,r.state))counts[r.state]++;});const attended=counts['มา']+counts['มาสาย'];return {total:arr.length,attended,counts,rate:arr.length?Math.round(attended*1000/arr.length)/10:0};}
+function summarize(arr){const counts=Object.fromEntries(STATUS.map(k=>[k,0]));arr.forEach(r=>{if(Object.prototype.hasOwnProperty.call(counts,r.state))counts[r.state]++;});const attended=counts['มา']+counts['มาสาย'];return {total:arr.length,attended,remaining:Math.max(0,arr.length-attended),unknown:Math.max(0,arr.length-Object.values(counts).reduce((a,b)=>a+b,0)),counts,rate:arr.length?Math.round(attended*1000/arr.length)/10:0};}
 function getAttendees(d,c){
  if(c)rate('public-list:'+c.ip,600,60);
  const e=activeEvent(),mode=settings().public_list;

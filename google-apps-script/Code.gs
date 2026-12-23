@@ -127,7 +127,7 @@ function routes(){
  return {
   getActiveEvent:[getActiveEvent,'public'],getAttendees:[getAttendees,'public'],getStudentById:[getStudentById,'public',true],saveAttendance:[saveAttendance,'public',true],getImage:[getImage,'public'],login:[login,'public',true],
   sessionInfo:[sessionInfo,'view'],logout:[logout,'view',true],changePassword:[changePassword,'view',true],
-  getDashboard:[getDashboard,'view'],getEvents:[getEvents,'view'],getStudents:[getStudents,'view'],getDepartments:[getDepartments,'view'],getReport:[getReport,'view'],getAuditLogs:[getAuditLogs,'view'],getSettings:[getSettings,'view'],getAnnouncements:[getAnnouncements,'view'],getPrivateImage:[getPrivateImage,'view'],
+  getDashboard:[getDashboard,'view'],getEvents:[getEvents,'view'],getStudents:[getStudents,'view'],getDepartments:[getDepartments,'view'],getReport:[getReport,'view'],getLiveRoster:[getLiveRoster,'view'],getAuditLogs:[getAuditLogs,'view'],getSettings:[getSettings,'view'],getAnnouncements:[getAnnouncements,'view'],getPrivateImage:[getPrivateImage,'view'],
   saveEvent:[saveEvent,'edit',true],copyEvent:[copyEvent,'edit',true],selectEvent:[selectEvent,'edit',true],openEvent:[openEvent,'edit',true],closeEvent:[closeEvent,'edit',true],archiveEvent:[archiveEvent,'edit',true],
   saveStudent:[saveStudent,'edit',true],importStudents:[importStudents,'edit',true],bulkStudents:[bulkStudents,'edit',true],saveDepartment:[saveDepartment,'edit',true],updateAttendanceStatus:[updateAttendanceStatus,'edit',true],saveAnnouncement:[saveAnnouncement,'edit',true],uploadImage:[uploadImage,'edit',true],saveSettings:[saveSettings,'super',true],getAdmins:[getAdmins,'super'],saveAdmin:[saveAdmin,'super',true]
  };

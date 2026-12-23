@@ -34,3 +34,4 @@ $('ss').onclick=()=>confirm('ยืนยันบันทึก? ถ้าร�
 $('csv').onclick=()=>{const cell=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[[...Object.values(F),'เวลา','สถานะ'],...shown().map(r=>[...Object.keys(F),'time','state'].map(k=>r[k]))].map(x=>x.map(cell).join(',')).join('\n')],{type:'text/csv'}));a.download='attendance.csv';a.click()};
 </script>
+<link rel="stylesheet" href="style.css">

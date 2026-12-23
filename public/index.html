@@ -8,6 +8,7 @@
 <input id="sid" class="in text-xl text-center" inputmode="numeric" maxlength="11" placeholder="693080000-0">
 <button id="find" class="btn">ตรวจสอบข้อมูล</button></section>
 <section id="result" class="card" hidden></section>
+<a class="link" href="list.html">ดูรายชื่อผู้มาแล้ว</a>
 <p class="text-center"><a href="admin.html" class="text-indigo-600">สำหรับผู้ดูแล</a></p></main>
 <script src="app.js"></script><script>
 let event,offset=0;
@@ -28,3 +29,4 @@ $('find').onclick=()=>run($('find'),async()=>{
   });
 });
 </script>
+<link rel="stylesheet" href="style.css">

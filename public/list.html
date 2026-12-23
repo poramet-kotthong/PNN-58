@@ -1,0 +1,20 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>รายชื่อผู้มาแล้ว</title><link rel="stylesheet" href="style.css">
+<div id="toast" role="alert" hidden></div>
+<main class="wrap">
+<header><h1>รายชื่อผู้มาแล้ว</h1><p id="ev">กำลังโหลด…</p><p id="open" hidden></p></header>
+<section class="card"><input id="q" class="in" placeholder="ค้นหาชื่อหรือฝ่าย"><div id="list"></div></section>
+<a class="link" href="index.html">กลับหน้าเช็คชื่อ</a></main>
+<script src="app.js"></script>
+<script>
+let all=[];
+function draw(){
+  const l=all.filter(r=>(r.name+r.nickname+r.department).includes($('q').value));
+  $('list').innerHTML=l.map(r=>`<div class="row"><div>${esc(r.name)} (${esc(r.nickname)})<small>${esc(r.department)} ${esc(r.time)}</small></div><span class="tag ${r.status==='มาสาย'?'late':''}">${esc(r.status)}</span></div>`).join('')||'<p>ยังไม่มีรายชื่อ</p>';
+}
+async function load(){
+  try{const d=await api('getAttendees');all=d.list;$('ev').textContent=(d.event||'ยังไม่มีกิจกรรม')+' มาแล้ว '+all.length+' คน';draw()}
+  catch(e){$('ev').textContent=e.message}
+}
+$('q').oninput=draw;load();setInterval(load,30000);
+</script>

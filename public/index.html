@@ -1,0 +1,30 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="https://cdn.tailwindcss.com/3.4.17"></script><link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&display=swap" rel="stylesheet"><style type="text/tailwindcss">body{font-family:Prompt,sans-serif;@apply bg-[#F5F7FB] text-slate-900}.card{@apply bg-white rounded-3xl shadow-lg p-5 mb-4}.in{@apply border rounded-xl p-3 w-full mb-2}.btn{@apply bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl p-3 w-full font-semibold mb-2 disabled:opacity-50}[hidden]{display:none!important}</style><div id="toast" role="alert" hidden class="fixed top-3 inset-x-3 bg-slate-900 text-white p-3 rounded-xl z-10"></div>
+<title>เช็คชื่อออนไลน์</title>
+<main class="max-w-md mx-auto p-4">
+<header class="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white p-6 mb-4 text-center">
+<p id="org"></p><h1 class="text-2xl font-semibold">ระบบเช็คชื่อออนไลน์</h1>
+<p id="ev" class="mt-2">กำลังโหลด…</p><p id="clock" class="text-3xl tabular-nums"></p><p id="open"></p></header>
+<section id="search" class="card"><label for="sid">รหัสนักศึกษา</label>
+<input id="sid" class="in text-xl text-center" inputmode="numeric" maxlength="11" placeholder="693080000-0">
+<button id="find" class="btn">ตรวจสอบข้อมูล</button></section>
+<section id="result" class="card" hidden></section>
+<p class="text-center"><a href="admin.html" class="text-indigo-600">สำหรับผู้ดูแล</a></p></main>
+<script src="app.js"></script><script>
+let event,offset=0;
+api('getActiveEvent').then(d=>{event=d.event;offset=d.serverTime-Date.now();$('org').textContent=d.organization;
+$('ev').textContent=event?event.event_name:'ยังไม่มีกิจกรรม';
+$('open').textContent=event?.open?'เปิดเช็คชื่อ':'ปิดเช็คชื่อ'}).catch(e=>{$('ev').textContent='โหลดไม่สำเร็จ';toast(e.message)});
+setInterval(()=>$('clock').parentNode&&($('clock').textContent=new Date(Date.now()+offset).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'medium'})),1000);
+$('sid').oninput=e=>{const d=e.target.value.replace(/\D/g,'').slice(0,10);e.target.value=d.length>9?d.slice(0,9)+'-'+d[9]:d};
+$('find').onclick=()=>run($('find'),async()=>{
+  $('result').hidden=true;
+  const s=await api('getStudentById',{studentId:$('sid').value});
+  $('result').innerHTML=[['รหัสนักศึกษา',s.student_id],['ชื่อ–นามสกุล',s.full_name],['ชื่อเล่น',s.nickname],['ชั้นปี',s.year],['คณะ',s.faculty],['ฝ่าย',s.department],['กิจกรรม',event?.event_name||'-'],['วันที่และเวลา',$('clock').textContent]].map(([k,v])=>`<p class="flex justify-between gap-4 py-1"><span class="text-slate-500">${k}</span><b class="text-right">${esc(v)}</b></p>`).join('')+'<button id="save" class="btn mt-3">ยืนยันและบันทึก</button>';
+  $('result').hidden=false;$('search').hidden=true;
+  if(!event?.open){$('save').disabled=true;toast('กิจกรรมยังไม่เปิดให้เช็คชื่อ')}
+  $('save').onclick=()=>run($('save'),async()=>{
+    const r=await api('saveAttendance',{studentId:s.student_id,eventId:event.event_id});
+    $('result').innerHTML=`<div class="text-center"><svg viewBox="0 0 24 24" class="w-20 mx-auto" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg><h2 class="text-xl font-semibold my-2">${r.duplicate?'คุณได้เช็คชื่อกิจกรรมนี้เรียบร้อยแล้ว':'บันทึกเรียบร้อย'}</h2><p>${esc(r.name)}</p><p class="mb-3">เวลา ${esc(r.time)} (${esc(r.status)})</p><button class="btn" onclick="location.reload()">กลับไปหน้าเช็คชื่อ</button></div>`;
+  });
+});
+</script>
